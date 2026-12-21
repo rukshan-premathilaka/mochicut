@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="MochiCut — a local-first AI video editing pet. Turn your own clips and one plain-language prompt into an editable video, on your PC.">
+  <title>MochiCut — your local-first AI video editing pet</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🍡%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body data-view="loading">
+  <a class="skip-link" href="#main-stage">Skip to the editor</a>
+
+  <!-- Icon + mascot sprite (all artwork is inline — no external assets) -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="mochiBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffaf4"/>
+        <stop offset=".55" stop-color="#fff0e2"/>
+        <stop offset="1" stop-color="#ffd9c3"/>
+      </linearGradient>
+      <symbol id="mochi" viewBox="0 0 120 120">
+        <ellipse cx="60" cy="109" rx="35" ry="5.5" fill="#cfa68e" opacity=".38"/>
+        <path d="M15 72C15 40 34 19 60 19s45 21 45 53c0 24-17 35-45 35S15 96 15 72Z" fill="url(#mochiBody)" stroke="#e9b79e" stroke-width="1.6"/>
+        <path d="M22 84c9 15 67 15 76 0-3 16-15 24-38 24S25 100 22 84Z" fill="#f2c7b0" opacity=".5"/>
+        <ellipse cx="40" cy="43" rx="13" ry="7.5" fill="#fff" opacity=".7" transform="rotate(-24 40 43)"/>
+        <path d="M60 21c-3-8 0-14 7-18 3 8 0 15-6 20Z" fill="#8dbb9f" stroke="#75a489" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M61 22c1-8 6-13 14-14 1 8-5 14-13 16Z" fill="#a3cfb3" stroke="#75a489" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M60 21c0-5 1-9 4-13" fill="none" stroke="#6f9b82" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="44" cy="67" rx="4.4" ry="5.6" fill="#5b4038"/>
+        <circle cx="42.4" cy="64.8" r="1.5" fill="#fff"/>
+        <ellipse cx="76" cy="67" rx="4.4" ry="5.6" fill="#5b4038"/>
+        <circle cx="74.4" cy="64.8" r="1.5" fill="#fff"/>
+        <ellipse cx="31.5" cy="79" rx="8.6" ry="4.8" fill="#ffb1a1" opacity=".72"/>
+        <ellipse cx="88.5" cy="79" rx="8.6" ry="4.8" fill="#ffb1a1" opacity=".72"/>
+        <path d="M53.5 78q3.3 5.2 6.5 0 3.2 5.2 6.5 0" fill="none" stroke="#5b4038" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="20" cy="90" rx="7" ry="5" fill="#ffeadb" stroke="#e9b79e" stroke-width="1.5" transform="rotate(-24 20 90)"/>
+        <ellipse cx="100" cy="90" rx="7" ry="5" fill="#ffeadb" stroke="#e9b79e" stroke-width="1.5" transform="rotate(24 100 90)"/>
+        <path d="M98 22l2.1 5.2 5.2 2.1-5.2 2.1L98 36.6l-2.1-5.2-5.2-2.1 5.2-2.1L98 22Z" fill="#f2c65b"/>
+        <circle cx="16" cy="42" r="2.2" fill="#f2c65b" opacity=".8"/>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/></symbol>
+      <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.8"/><circle cx="6" cy="18" r="2.8"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6m3 0-1 14H6L5 6m5 4.5v6m4-6v6"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="m19 16 .9 2.3L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.7L19 16z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6.5 6.9 6.5 11.3a6.5 6.5 0 0 1-13 0C5.5 9.9 12 3 12 3z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m7 7-7-7 7-7"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+      <symbol id="i-captions" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M7 11h4M7 15h7M14.5 11H17"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></symbol>
+      <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8h12z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Boot / loading veil -->
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot-card">
+      <svg class="mascot-svg floaty" viewBox="0 0 120 120" aria-hidden="true"><use href="#mochi"></use></svg>
+      <p class="eyebrow">Waking up Mochi</p>
+      <p class="boot-note" id="boot-note">Setting the cutting board…</p>
+      <button class="btn btn-primary" id="boot-retry" type="button" hidden>Try again</button>
+    </div>
+  </div>
+
+  <div id="app" class="app">
+    <!-- ───────────── Header ───────────── -->
+    <header class="topbar">
+      <a class="brand" href="/" id="brand-link" aria-label="MochiCut home">
+        <span class="brand-mark" aria-hidden="true">🍡</span>
+        <span class="brand-text">
+          <span class="brand-name">MochiCut</span>
+          <span class="brand-tag">local-first video pet</span>
+        </span>
+      </a>
+
+      <div class="project-switch editor-only" id="project-switch">
+        <span class="project-switch-label">Editing</span>
+        <button class="project-picker-btn" id="project-picker-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="project-popover" title="Switch, rename or create a project">
+          <span class="project-dot" aria-hidden="true"></span>
+          <span class="project-name" id="current-project-name">No project</span>
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div class="popover" id="project-popover" hidden>
+          <div class="popover-head">
+            <div>
+              <p class="eyebrow">Your projects</p>
+              <p class="popover-title">Pick up where you left off</p>
+            </div>
+            <button class="btn btn-soft btn-xs" id="popover-new-project" type="button"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-plus"></use></svg> New project</button>
+          </div>
+          <div class="project-list" id="project-list" role="listbox" aria-label="Projects"></div>
+          <p class="popover-foot"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield"></use></svg> Projects live in <code>data/projects</code> on this PC.</p>
+        </div>
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <button class="save-status editor-only" id="save-status" type="button" data-state="saved" title="Changes save automatically. Click to save now." role="status" aria-live="polite">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="save-status-text">All changes saved</span>
+      </button>
+      <button class="btn btn-ghost" id="settings-btn" type="button" title="Models &amp; settings">
+        <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        <span class="btn-label">Settings</span>
+      </button>
+      <button class="btn btn-primary editor-only" id="export-btn" type="button" title="Export the timeline to an MP4">
+        <svg class="icon" id="export-btn-icon" aria-hidden="true"><use href="#i-download"></use></svg>
+        <span id="export-btn-label">Export</span>
+      </button>
+    </header>
+
+    <!-- ───────────── Welcome (no projects yet) ───────────── -->
+    <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <div class="welcome-art">
+          <span class="welcome-blob blob-a" aria-hidden="true"></span>
+          <span class="welcome-blob blob-b" aria-hidden="true"></span>
+          <svg class="mascot-svg floaty" viewBox="0 0 120 120" aria-hidden="true"><use href="#mochi"></use></svg>
+          <span class="welcome-spark spark-a" aria-hidden="true">✦</span>
+          <span class="welcome-spark spark-b" aria-hidden="true">✧</span>
+        </div>
+        <p class="eyebrow">Your local-first AI video editing pet</p>
+        <h1 id="welcome-title">Hi, I’m Mochi.<br><em>What are we making today?</em></h1>
+        <p class="welcome-lead">Drop in your videos, tell me what you want in plain words, and I’ll serve up a cut you can trim, remix and export — all on this PC.</p>
+        <form id="welcome-form" class="welcome-form" novalidate>
+          <label class="sr-only" for="welcome-name">Project name</label>
+          <input id="welcome-name" class="input input-lg" type="text" maxlength="80" placeholder="Name your project…" value="My first video" autocomplete="off">
+          <button class="btn btn-primary btn-lg" type="submit" id="welcome-submit"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg> Start creating</button>
+        </form>
+        <ul class="welcome-perks">
+          <li><svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield"></use></svg> Videos stay on this PC</li>
+          <li><svg class="icon icon-xs" aria-hidden="true"><use href="#i-mic"></use></svg> Whisper + FFmpeg do the heavy lifting</li>
+          <li><svg class="icon icon-xs" aria-hidden="true"><use href="#i-check"></use></svg> No account, no upload, no subscription</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────── Editor ───────────── -->
+    <div id="editor" class="editor">
+      <div class="workspace">
+
+        <!-- Left sidebar -->
+        <aside class="sidebar panel" aria-label="Library and activity">
+          <div class="tabs" role="tablist" aria-label="Sidebar sections">
+            <button class="tab is-active" id="tab-media" type="button" role="tab" aria-selected="true" aria-controls="sidebar-body" data-tab="media">
+              <svg class="icon" aria-hidden="true"><use href="#i-film"></use></svg><span>Media</span><span class="tab-count" id="tab-count-media">0</span>
+            </button>
+            <button class="tab" id="tab-skills" type="button" role="tab" aria-selected="false" aria-controls="sidebar-body" data-tab="skills" tabindex="-1">
+              <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>Skills</span><span class="tab-count" id="tab-count-skills" hidden>0</span>
+            </button>
+            <button class="tab" id="tab-activity" type="button" role="tab" aria-selected="false" aria-controls="sidebar-body" data-tab="activity" tabindex="-1">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span>Activity</span>
+            </button>
+          </div>
+          <div class="sidebar-body" id="sidebar-body" role="tabpanel" aria-labelledby="tab-media"></div>
+        </aside>
+
+        <!-- Centre stage -->
+        <main class="stage" id="main-stage" aria-label="Preview, prompt and plan">
+          <div class="stage-top">
+            <section class="preview-card panel" aria-label="Video preview">
+              <div class="preview-head">
+                <div class="preview-head-left">
+                  <span class="section-kicker"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-play"></use></svg> Preview</span>
+                  <span class="preview-context" id="preview-context">No media yet</span>
+                </div>
+                <button class="btn btn-soft btn-sm" id="transcribe-btn" type="button" title="Transcribe all untranscribed videos locally with Whisper">
+                  <svg class="icon icon-sm" id="transcribe-icon" aria-hidden="true"><use href="#i-mic"></use></svg>
+                  <span id="transcribe-label">Transcribe</span>
+                </button>
+              </div>
+              <div class="preview-frame" id="preview-frame">
+                <video id="preview-video" controls playsinline preload="metadata" hidden></video>
+                <div class="preview-empty" id="preview-empty">
+                  <svg class="mascot-svg" viewBox="0 0 120 120" aria-hidden="true"><use href="#mochi"></use></svg>
+                  <p class="preview-empty-title">Nothing to preview yet</p>
+                  <p class="preview-empty-text">Drop a video into <strong>Media</strong> and it will show up here.</p>
+                </div>
+                <span class="preview-badge" id="preview-badge" hidden></span>
+                <div class="preview-loading" id="preview-loading" hidden><span class="spinner spinner-light" aria-hidden="true"></span></div>
+              </div>
+              <div class="preview-foot">
+                <span class="preview-media-name" id="preview-media-name">Nothing loaded</span>
+                <span class="preview-time" id="preview-time">0:00.0 / 0:00.0</span>
+              </div>
+            </section>
+
+            <section class="ask-card panel" aria-labelledby="ask-title">
+              <div class="ask-head">
+                <div class="ask-avatar" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#mochi"></use></svg></div>
+                <div class="ask-heading">
+                  <h2 class="ask-title" id="ask-title">Ask Mochi</h2>
+                  <p class="ask-sub" id="ask-model-note">Your local planner</p>
+                </div>
+                <span class="provider-badge" id="provider-badge" title="Planner provider">Local</span>
+              </div>
+              <label class="sr-only" for="prompt-input">What do you want Mochi to make?</label>
+              <textarea id="prompt-input" class="prompt-input" rows="4" maxlength="2000" spellcheck="true" placeholder="e.g. Make a 30-second vertical reel. Keep the three tips, cut the intro, and add captions."></textarea>
+              <div class="prompt-suggestions" id="prompt-suggestions" aria-label="Prompt ideas">
+                <button type="button" class="chip chip-suggest" data-prompt="Make a 30-second vertical reel with captions. Keep the best tips and cut the intro.">30s vertical reel</button>
+                <button type="button" class="chip chip-suggest" data-prompt="Cut the boring intro and outro. Keep only the three best tips, with no captions.">Cut intro &amp; outro</button>
+                <button type="button" class="chip chip-suggest" data-prompt="Find the most exciting highlight and make a short, punchy clip with captions and a fade-in.">Best highlight</button>
+              </div>
+              <div class="ask-foot">
+                <p class="ask-hint" id="ask-hint">Mochi reads the transcript first. Nothing changes until you apply the plan.</p>
+                <button class="btn btn-primary" id="ask-btn" type="button"><svg class="icon" id="ask-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg><span id="ask-btn-label">Ask Mochi</span></button>
+              </div>
+            </section>
+          </div>
+          <div id="plan-area" class="plan-area" aria-live="polite"></div>
+        </main>
+
+        <!-- Right inspector -->
+        <aside class="inspector panel" aria-label="Inspector">
+          <div class="inspector-head">
+            <h2 class="panel-heading"><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg> Inspector</h2>
+            <span class="insp-hint" id="output-res" title="Resolved export size">—</span>
+          </div>
+          <div class="inspector-scroll">
+            <section class="insp-section" aria-labelledby="project-look-title">
+              <div class="insp-title-row"><h3 id="project-look-title">Project look</h3><span class="insp-note">applies to the export</span></div>
+              <div class="field-block">
+                <span class="field-label" id="aspect-label">Aspect ratio</span>
+                <div class="aspect-grid" id="aspect-group" role="group" aria-labelledby="aspect-label">
+                  <button type="button" class="aspect-opt" data-aspect="original" aria-pressed="false" title="Keep the source shape"><span class="aspect-shape aspect-original" aria-hidden="true"></span><span class="aspect-text"><b>Original</b><small>source shape</small></span></button>
+                  <button type="button" class="aspect-opt" data-aspect="vertical" aria-pressed="false" title="9:16 — Shorts, Reels, TikTok"><span class="aspect-shape aspect-vertical" aria-hidden="true"></span><span class="aspect-text"><b>Vertical</b><small>9:16</small></span></button>
+                  <button type="button" class="aspect-opt" data-aspect="landscape" aria-pressed="false" title="16:9 — YouTube and widescreen"><span class="aspect-shape aspect-landscape" aria-hidden="true"></span><span class="aspect-text"><b>Landscape</b><small>16:9</small></span></button>
+                  <button type="button" class="aspect-opt" data-aspect="square" aria-pressed="false" title="1:1 — square feed posts"><span class="aspect-shape aspect-square" aria-hidden="true"></span><span class="aspect-text"><b>Square</b><small>1:1</small></span></button>
+                </div>
+              </div>
+              <div class="field-block">
+                <span class="field-label" id="fit-label">Framing</span>
+                <div class="segmented" id="fit-group" role="group" aria-labelledby="fit-label">
+                  <button type="button" data-fit="auto" aria-pressed="false" title="Smart default: contain when shapes match, otherwise cover">Auto</button>
+                  <button type="button" data-fit="contain" aria-pressed="false" title="Keep the whole picture — may add bars">Fit</button>
+                  <button type="button" data-fit="cover" aria-pressed="false" title="Fill the frame — may crop the edges">Fill</button>
+                </div>
+                <p class="field-hint" id="fit-hint">Auto is selected.</p>
+              </div>
+              <div class="field-block">
+                <div class="switch-row">
+                  <div>
+                    <label class="field-label" for="captions-enabled">Burn in captions</label>
+                    <p class="field-hint" id="captions-hint">From Whisper word timings.</p>
+                  </div>
+                  <label class="switch" title="Toggle burned-in captions">
+                    <input type="checkbox" id="captions-enabled"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    <span class="sr-only">Burn in captions</span>
+                  </label>
+                </div>
+              </div>
+              <div class="field-block field-inline" id="caption-style-row">
+                <label class="field-label small" for="caption-style">Caption style</label>
+                <select class="select select-sm" id="caption-style"><option value="plain">Plain</option><option value="bold">Bold</option></select>
+              </div>
+            </section>
+
+            <div class="insp-divider" role="separator"></div>
+
+            <section class="insp-section" id="clip-section" aria-labelledby="clip-title">
+              <div class="insp-title-row"><h3 id="clip-title">Selected clip</h3><span class="insp-note" id="clip-index-note"></span></div>
+              <div class="clip-empty" id="clip-empty">
+                <div class="clip-empty-art" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#mochi"></use></svg></div>
+                <p><strong>Pick a clip to play with it.</strong></p>
+                <p>Click a block on the timeline to trim it, change its speed, colour or fade.</p>
+              </div>
+              <div id="clip-form" hidden>
+                <div class="clip-summary">
+                  <span class="clip-summary-dot" id="clip-summary-dot" aria-hidden="true"></span>
+                  <div class="clip-summary-text"><strong id="clip-summary-name">—</strong><span id="clip-summary-meta">—</span></div>
+                </div>
+                <div class="field-row">
+                  <div class="field-block">
+                    <label class="field-label" for="clip-start">Start <span class="unit">source s</span></label>
+                    <input class="input input-sm" id="clip-start" type="number" inputmode="decimal" step="0.1" min="0">
+                  </div>
+                  <div class="field-block">
+                    <label class="field-label" for="clip-end">End <span class="unit">source s</span></label>
+                    <input class="input input-sm" id="clip-end" type="number" inputmode="decimal" step="0.1" min="0">
+                  </div>
+                </div>
+                <p class="field-hint" id="clip-range-hint">—</p>
+                <div class="field-block">
+                  <div class="range-head"><label class="field-label" for="clip-speed-range">Speed</label><span class="range-value" id="clip-speed-value">1.00×</span></div>
+                  <div class="range-row">
+                    <input class="range" id="clip-speed-range" type="range" min="0.25" max="4" step="0.05" aria-label="Clip speed">
+                    <input class="input input-xs" id="clip-speed" type="number" inputmode="decimal" step="0.05" min="0.25" max="4" aria-label="Clip speed value">
+                  </div>
+                  <p class="field-hint" id="clip-speed-hint">—</p>
+                </div>
+                <div class="field-block">
+                  <div class="range-head"><label class="field-label" for="clip-volume-range">Volume</label><span class="range-value" id="clip-volume-value">100%</span></div>
+                  <input class="range" id="clip-volume-range" type="range" min="0" max="200" step="5" aria-label="Clip volume in percent">
+                </div>
+                <div class="field-block">
+                  <div class="range-head"><label class="field-label" for="clip-preset">Colour mood</label><button type="button" class="link-btn" id="clip-grade-reset" title="Back to the untouched look">Reset grade</button></div>
+                  <select class="select select-sm" id="clip-preset"></select>
+                  <div class="tone-grid">
+                    <div class="tone-row"><label for="clip-brightness">Brightness</label><output id="clip-brightness-value" for="clip-brightness">0.00</output><input class="range" type="range" id="clip-brightness" min="-0.5" max="0.5" step="0.01"></div>
+                    <div class="tone-row"><label for="clip-contrast">Contrast</label><output id="clip-contrast-value" for="clip-contrast">1.00</output><input class="range" type="range" id="clip-contrast" min="0.5" max="2" step="0.01"></div>
+                    <div class="tone-row"><label for="clip-saturation">Saturation</label><output id="clip-saturation-value" for="clip-saturation">1.00</output><input class="range" type="range" id="clip-saturation" min="0" max="2" step="0.05"></div>
+                  </div>
+                </div>
+                <div class="field-block">
+                  <div class="field-inline">
+                    <label class="field-label" for="clip-transition">Transition in</label>
+                    <select class="select select-sm" id="clip-transition"><option value="none">None</option><option value="fade">Fade from black</option></select>
+                  </div>
+                  <div class="range-head" id="clip-fade-head"><label class="field-label small" for="clip-transition-duration">Fade length</label><span class="range-value" id="clip-transition-duration-value">0.40s</span></div>
+                  <input class="range" id="clip-transition-duration" type="range" min="0.05" max="3" step="0.05" aria-label="Fade length in seconds">
+                </div>
+                <div class="clip-actions">
+                  <button class="btn btn-soft btn-block" id="clip-split" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-scissors"></use></svg> Split at playhead</button>
+                  <div class="clip-action-grid">
+                    <button class="btn btn-ghost btn-sm" id="clip-move-left" type="button" title="Move this clip earlier"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-left"></use></svg> Move left</button>
+                    <button class="btn btn-ghost btn-sm" id="clip-move-right" type="button" title="Move this clip later">Move right <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                    <button class="btn btn-ghost btn-sm" id="clip-duplicate" type="button" title="Duplicate this clip"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-copy"></use></svg> Duplicate</button>
+                    <button class="btn btn-danger-soft btn-sm" id="clip-delete" type="button" title="Remove this clip from the timeline (undo is offered)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"></use></svg> Delete</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <p class="insp-footnote"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield"></use></svg> Previews use the source video. The final MP4 is built from the timeline by FFmpeg.</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom timeline -->
+      <section class="timeline panel" id="timeline-panel" aria-labelledby="timeline-title">
+        <div class="timeline-head">
+          <div class="timeline-heading">
+            <h2 class="panel-heading" id="timeline-title"><svg class="icon" aria-hidden="true"><use href="#i-film"></use></svg> Timeline</h2>
+            <span class="timeline-meta" id="timeline-meta">No clips yet</span>
+            <span class="timeline-clock" id="timeline-clock" aria-live="off">0:00.0 / 0:00.0</span>
+          </div>
+          <div class="timeline-tools">
+            <span class="timeline-tip" aria-hidden="true"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"></use></svg> Click the ruler to move the playhead</span>
+            <button class="btn btn-soft btn-sm" id="tl-split-btn" type="button" title="Split the clip under the playhead (S)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-scissors"></use></svg> Split at playhead</button>
+          </div>
+        </div>
+        <div class="timeline-body">
+          <div class="track-gutter" aria-hidden="true">
+            <span class="track-chip">V1</span>
+            <span class="track-word">Video</span>
+          </div>
+          <div class="timeline-canvas" id="timeline-canvas">
+            <div class="timeline-ruler" id="timeline-ruler" aria-hidden="true"></div>
+            <div class="timeline-track" id="timeline-track">
+              <div class="timeline-clips" id="timeline-clips"></div>
+              <div class="timeline-empty" id="timeline-empty">
+                <svg class="mascot-svg timeline-empty-art" viewBox="0 0 120 120" aria-hidden="true"><use href="#mochi"></use></svg>
+                <div class="timeline-empty-copy">
+                  <strong>Your timeline is feeling a little light.</strong>
+                  <span>Add a clip from <button type="button" class="link-btn" data-guide-action="media">Media</button> — or let Mochi pick the cuts for you.</span>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-playhead" id="timeline-playhead" hidden>
+              <span class="playhead-bubble" id="playhead-bubble">0:00.0</span>
+              <span class="playhead-knob" aria-hidden="true"></span>
+              <span class="playhead-line" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Drop-anywhere overlay -->
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true" hidden>
+    <div class="drop-overlay-card">
+      <div class="drop-overlay-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></div>
+      <p class="drop-overlay-title">Drop your videos anywhere</p>
+      <p class="drop-overlay-sub">They go straight into this project and never leave your PC.</p>
+    </div>
+  </div>
+  <input type="file" id="media-file-input" class="visually-hidden-file" accept="video/*,audio/*,.mp4,.mov,.mkv,.webm,.m4v,.avi" multiple tabindex="-1" aria-hidden="true">
+
+  <!-- ───────────── Settings modal ───────────── -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <div><p class="eyebrow">Settings</p><h2 id="settings-title">Mochi’s brain</h2></div>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Close settings"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      </div>
+      <p class="modal-sub">Choose where Mochi thinks. Transcription always runs locally with Whisper — your video never leaves this PC.</p>
+      <div class="provider-switch" role="radiogroup" aria-label="Planner provider">
+        <button class="provider-card" type="button" role="radio" aria-checked="true" data-provider="ollama">
+          <span class="provider-icon provider-icon-local" aria-hidden="true">🏠</span>
+          <span class="provider-copy"><strong>Local Ollama</strong><small>Free, private, works offline</small></span>
+          <span class="pill pill-mint">On this PC</span>
+        </button>
+        <button class="provider-card" type="button" role="radio" aria-checked="false" data-provider="openai">
+          <span class="provider-icon provider-icon-cloud" aria-hidden="true">☁️</span>
+          <span class="provider-copy"><strong>OpenAI-compatible API</strong><small>Paid or free-tier cloud models</small></span>
+          <span class="pill pill-lilac">Needs a key</span>
+        </button>
+      </div>
+      <form id="settings-form" novalidate>
+        <section class="settings-panel" id="settings-panel-ollama" data-provider-panel="ollama">
+          <div class="field-row">
+            <div class="field-block grow">
+              <label class="field-label" for="ollama-host">Ollama host</label>
+              <input class="input" id="ollama-host" type="text" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:11434">
+            </div>
+            <div class="field-block grow">
+              <label class="field-label" for="ollama-model">Planner model</label>
+              <input class="input" id="ollama-model" type="text" spellcheck="false" autocomplete="off" placeholder="qwen3:4b">
+            </div>
+          </div>
+          <div class="provider-test-row">
+            <button class="btn btn-soft btn-sm" id="ollama-test-btn" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plug"></use></svg> <span>Test connection &amp; list models</span></button>
+            <span class="test-status" id="ollama-test-status" role="status"></span>
+          </div>
+          <div class="model-picker" id="ollama-model-picker" hidden>
+            <label class="field-label small" for="ollama-model-select">Installed models — pick one to use</label>
+            <select class="select select-sm" id="ollama-model-select"></select>
+          </div>
+          <p class="hint"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield"></use></svg> Nothing leaves this PC. Ollama starts automatically if it is not running. First call may take a moment while the model wakes up.</p>
+        </section>
+        <section class="settings-panel" id="settings-panel-openai" data-provider-panel="openai" hidden>
+          <div class="field-row">
+            <div class="field-block grow">
+              <label class="field-label" for="openai-base-url">API base URL</label>
+              <input class="input" id="openai-base-url" type="url" spellcheck="false" autocomplete="off" placeholder="https://api.openai.com/v1">
+            </div>
+            <div class="field-block grow">
+              <label class="field-label" for="openai-model">Model name</label>
+              <input class="input" id="openai-model" type="text" spellcheck="false" autocomplete="off" placeholder="gpt-4o-mini">
+            </div>
+          </div>
+          <div class="field-block">
+            <div class="range-head"><label class="field-label" for="openai-key">API key</label><span class="key-state" id="openai-key-state">No key saved yet</span></div>
+            <input class="input" id="openai-key" type="password" spellcheck="false" autocomplete="new-password" placeholder="Paste a new key — it is never shown again">
+            <p class="field-hint" id="openai-key-hint">Stored only in <code>data/config.json</code> on this PC. Leave blank to keep a saved key.</p>
+          </div>
+          <div class="provider-test-row">
+            <button class="btn btn-soft btn-sm" id="openai-test-btn" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plug"></use></svg> <span>Test connection &amp; list models</span></button>
+            <span class="test-status" id="openai-test-status" role="status"></span>
+          </div>
+          <div class="model-picker" id="openai-model-picker" hidden>
+            <label class="field-label small" for="openai-model-select">Models returned by your provider — pick one to use</label>
+            <select class="select select-sm" id="openai-model-select"></select>
+          </div>
+          <p class="hint hint-warn"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-alert"></use></svg> Cloud models receive your prompt and transcript text (never the video files). Only use a provider you trust with that text.</p>
+        </section>
+        <div class="settings-save-row">
+          <p class="hint" id="settings-save-hint">Testing saves these settings first, then asks the provider for its model list.</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" type="button" data-close-modal>Cancel</button>
+            <button class="btn btn-primary" type="submit" id="settings-save-btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"></use></svg> Save settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ───────────── New / rename project modal ───────────── -->
+  <div class="modal-backdrop" id="project-modal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+      <button class="icon-btn modal-close" type="button" data-close-modal aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      <div class="modal-emoji" aria-hidden="true">🍡</div>
+      <h2 id="project-modal-title">Start a fresh project</h2>
+      <p class="modal-sub" id="project-modal-sub">Give it a name you’ll recognise later.</p>
+      <form id="project-form" novalidate>
+        <div class="field-block">
+          <label class="field-label" for="project-name-input">Project name</label>
+          <input class="input" id="project-name-input" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Sunday vlog" required>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close-modal>Cancel</button>
+          <button class="btn btn-primary" type="submit" id="project-submit-btn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sparkles"></use></svg> <span id="project-submit-label">Create project</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ───────────── Confirm modal ───────────── -->
+  <div class="modal-backdrop" id="confirm-modal" hidden>
+    <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <div class="confirm-icon" id="confirm-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p class="modal-sub" id="confirm-message"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="confirm-cancel" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── Export ready modal ───────────── -->
+  <div class="modal-backdrop" id="export-modal" hidden>
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal-head">
+        <div><p class="eyebrow">Fresh out of the oven</p><h2 id="export-modal-title">Your video is ready</h2></div>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Close export dialog"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      </div>
+      <div class="export-preview"><video id="export-video" controls playsinline preload="metadata"></video></div>
+      <div class="export-facts" id="export-facts"></div>
+      <div class="modal-actions export-actions">
+        <button class="btn btn-ghost" type="button" data-close-modal>Back to editing</button>
+        <a class="btn btn-primary" id="export-download-link" href="#" download><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Download MP4</a>
+      </div>
+      <details class="export-history" id="export-history" hidden>
+        <summary>Earlier exports from this project</summary>
+        <ul class="export-history-list" id="export-history-list"></ul>
+      </details>
+      <p class="hint">Exports are saved in <code>data/exports</code> and are also listed in the Activity tab.</p>
+    </div>
+  </div>
+
+  <!-- Toast region -->
+  <div id="toast-region" class="toast-region" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+  <noscript><div class="noscript">MochiCut’s interface needs JavaScript. Enable it in your browser, then refresh.</div></noscript>
+</body>
+</html>
