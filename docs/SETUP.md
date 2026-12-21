@@ -252,7 +252,7 @@ git pull
 | `ffmpeg`/`ffprobe` not found | Install FFmpeg (above), add its `bin` folder to PATH, reopen the terminal, check `where.exe ffmpeg`. Or point `MOCHICUT_FFMPEG` at `ffmpeg.exe` and keep `ffprobe` on PATH. |
 | Doctor shows `[!!] faster-whisper missing` | Re-run the dependency install: `.venv\Scripts\python.exe -m pip install -e .` (or `pip install -r requirements.txt`). |
 | Doctor shows `[!!] Whisper model is not downloaded` | `.\.venv\Scripts\python.exe -m mochicut setup --download-whisper` (needs internet), or copy an existing `models/whisper` folder into `models/`. |
-| Doctor shows `[!!] Selected local model is not installed` | `.\.venv\Scripts\python.exe -m mochicut setup --pull-model qwen3:4b`, or run `ollama pull qwen3:4b`, or pick an installed model in **Settings → Models**. |
+| Doctor shows `[!!] Selected local model is not installed` | `.\.venv\Scripts\python.exe -m mochicut setup --pull-model qwen3:4b`, or run `ollama pull qwen3:4b`, or pick an installed model from **Settings → Test connection & list models**. |
 | Setup could not download portable Ollama | Install Ollama from <https://ollama.com/download> and re-run setup; or put `ollama.exe` in `tools\ollama\`. |
 | Doctor says Ollama server is not running | That is not counted as a problem: MochiCut auto-starts a local Ollama when needed if `auto_start` is on. If auto-start is off, start Ollama yourself. |
 | Port 8765 is already in use | Start with `.\run.cmd --port 8766`, or set `MOCHICUT_PORT=8766`. Use the new address in the browser. |

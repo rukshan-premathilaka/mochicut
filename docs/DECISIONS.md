@@ -150,8 +150,11 @@ mid-line trimming by the planner.
 The model must reply with JSON. MochiCut extracts an object from fences or surrounding
 text, then validates it: line ids in range and in the same video, 0.4 s minimum, speed and
 fade clamped, touching same-speed ranges merged. Bad JSON or an unusable plan gets a
-correction message and another try. One run makes at most **five** model calls including
-skill requests — and network/provider errors are raised, not retried.
+correction message and another try. A usable plan with some skipped or adjusted segments
+gets a chance to be corrected, with the last usable plan kept as a fallback. One run makes
+at most **five** model calls including skill requests — and network/provider errors are
+raised, not retried. The raw reply of each call is saved as `plan_attempt_<n>.txt` beside
+the project for debugging.
 
 **Cost:** up to five slow local calls in a bad run; validation cannot judge whether the
 *content* is right. **Benefit:** structural errors are recoverable without asking the user

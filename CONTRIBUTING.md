@@ -37,6 +37,7 @@ On Windows:
 git clone https://github.com/rukshan-premathilaka/mochicut.git
 cd mochicut
 .\setup.ps1
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"   # pytest + httpx; setup installs runtime deps only
 .\.venv\Scripts\python.exe -m pytest
 .\run.cmd          # http://127.0.0.1:8765
 ```
@@ -51,8 +52,7 @@ Manual setup (any OS where Python + FFmpeg work):
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt   # pytest, httpx, etc.
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"   # runtime deps + pytest and httpx
 .\.venv\Scripts\python.exe -m mochicut doctor
 .\.venv\Scripts\python.exe -m mochicut serve
 ```
@@ -130,10 +130,12 @@ Run the suite before opening a PR:
 ```
 
 - Add a test for every bug fix and every new behaviour. Small, focused tests are best.
-- Tests use temporary `MOCHICUT_DATA_DIR` / `MOCHICUT_MODELS_DIR` folders; never write into
-  a contributor's real `data/`.
-- No network calls in the default test run. The render test needs `ffmpeg` on PATH (or
-  `MOCHICUT_FFMPEG`) and is skipped with a clear reason if it is missing.
+- Tests use the `data_env` fixture in `tests/conftest.py`, which points `config.DATA_DIR`
+  and `config.MODELS_DIR` at a fresh temporary folder (`tmp_path`); never write into a
+  contributor's real `data/`.
+- No network calls in the default test run. The FFmpeg-dependent tests need `ffmpeg` and
+  `ffprobe` on PATH (with libx264 and libass); they fail with a clear message rather than
+  skipping when FFmpeg is missing, so install it first.
 - [docs/TESTING.md](docs/TESTING.md) explains what is covered and includes a manual
   smoke-test checklist for UI changes.
 
@@ -169,7 +171,7 @@ examples instead of vague words. Link to related pages.
 
 ## Adding or changing a model provider
 
-Any OpenAI-compatible endpoint should work today via **Settings → OpenAI-compatible**: set
+Any OpenAI-compatible endpoint should work today via **Settings → OpenAI-compatible API**: set
 the base URL, model name and API key. If you need a provider that is not
 OpenAI-compatible, open an issue first; it means a new small provider class in `llm.py`,
 configuration defaults in `config.py`, a test that does not hit the network, and docs in

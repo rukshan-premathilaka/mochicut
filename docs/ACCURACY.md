@@ -19,8 +19,9 @@ built so mistakes are visible and cheap to fix, not so a small model is perfect.
    pick line ranges — optionally with a `speed` and a `transition_in` fade.
 4. **Validate and repair.** Line numbers must exist and stay in one video; ranges under
    0.4 s are skipped; touching ranges merge; format values are checked; keyword hints are
-   applied. Invalid replies get correction messages and another try (up to five model
-   calls in total per run).
+   applied. Problems are sent back to the model for a corrected complete plan; if none is
+   usable, the last partly valid plan (bad segments removed) is kept as a fallback. One run
+   makes at most five model calls, including skill requests.
 5. **Review, then Apply.** `last_plan` is saved and shown. Nothing on the timeline changes
    until you press **Apply to timeline**.
 6. **Export** runs the same timeline through FFmpeg. Preview and export both come from
@@ -265,18 +266,23 @@ computed by MochiCut when saving the plan.
 ## What validation does and does not catch
 
 **It catches:** invalid JSON and fences (it extracts the JSON object); out-of-range or
-cross-video line ranges (that segment is skipped with a note); reversed line order
-(swapped); segments under 0.4 s; unknown format values; out-of-range speed / transition
-values (clamped); duplicate or short ranges (merged); a reply with no usable segments
-(retried; then a friendly error).
+cross-video line ranges (that segment is skipped with a note, and the model is asked for a
+corrected complete plan); reversed line order (swapped); segments under 0.4 s; unknown
+format values; out-of-range speed / transition values (clamped); duplicate or short ranges
+(merged); a reply with no usable segments (retried; then a friendly error).
 
 **It does not catch:** a valid range that keeps the wrong content, a missed tip, a wrong
 total length, a dull opening, or content that does not make sense after a jump. Those are
 judgement calls — that is why you review the plan.
 
 Retries happen inside one **Ask Mochi** run: up to five model calls total (skill requests,
-JSON corrections and plan repairs). Network/provider errors are not retried; they are
-shown to you. The last error is also in the activity log.
+JSON corrections and plan repairs). If a plan has some usable segments but also skipped
+ones, MochiCut asks for a corrected complete plan while calls remain; the last usable plan
+(invalid segments removed) is kept as a fallback rather than failing the whole run.
+Network/provider errors are not retried; they are shown to you. The last error is also in
+the activity log. The raw reply of every call is saved as
+`data/projects/<project_id>/plan_attempt_<n>.txt` — useful when you want to see exactly
+what the model said.
 
 ## Review checklist
 

@@ -70,8 +70,9 @@ the running server reports and whether your selected model is installed.
 
 ### 2. Choose the provider and model in Settings
 
-Open **Settings → Models**, pick **Ollama**, and hit the model list button to see what is
-installed. The defaults are already set for a local install:
+Open **Settings** (top right), pick **Local Ollama**, and fill in **Ollama host** and
+**Planner model**. Press **Test connection & list models** to see the installed models and
+pick one. The defaults are already set for a local install:
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -84,6 +85,11 @@ installed. The defaults are already set for a local install:
 | `ollama.temperature` | `0.2` | Low randomness for repeatable plans (`top_p` is fixed at 0.9). |
 | `ollama.num_gpu` | `null` | `null`/omitted lets Ollama decide. Set `0` to force CPU. |
 | `ollama.num_thread` | `null` | Optional CPU thread count. |
+
+The Settings modal covers the provider, Ollama host/model and the cloud fields below. The
+other Ollama keys in the table (`think`, `auto_start`, `num_ctx`, `temperature`, `num_gpu`,
+`num_thread`) are advanced options edited in `data/config.json`, or via
+`PATCH /api/settings`.
 
 Settings are saved to `data/config.json` and used on the next plan — normally no restart
 is needed. Model settings can also come from the API
@@ -122,12 +128,14 @@ If your provider speaks the OpenAI Chat Completions format, it can be the planne
 
 ### Settings
 
-Open **Settings → Models**, pick **OpenAI-compatible**, and fill in:
+Open **Settings** and pick **OpenAI-compatible API**, then fill in **API base URL**,
+**Model name** and **API key**. Press **Test connection & list models** to fetch the model
+ids your endpoint reports.
 
 | Setting | Example | Notes |
 |---|---|---|
 | `openai.base_url` | `https://api.openai.com/v1` | The prefix **before** `/chat/completions`. Usually ends with `/v1`. Trailing slashes are trimmed. |
-| `openai.model` | the exact id from your provider | E.g. `gpt-4o-mini`, `llama-3.3-70b-versatile`, `google/gemini-2.0-flash-001`, … — ids and availability change, so copy the current one from the provider's dashboard or the Settings model list. |
+| `openai.model` | the exact id from your provider | E.g. `gpt-4o-mini`, `llama-3.3-70b-versatile`, `google/gemini-2.0-flash-001`, … — ids and availability change, so copy the current one from the provider's dashboard or the **Test connection & list models** picker. |
 | `openai.api_key` | `sk-…` | Sent as `Authorization: Bearer <key>`. Stored in `data/config.json`. Leave blank after saving to keep the existing key. |
 
 Examples of compatible providers and base URLs (check each provider's current docs and
@@ -147,7 +155,7 @@ different `base_url`.
 
 ### How MochiCut calls it
 
-1. `GET {base_url}/models` — used for the model list in Settings; it may fail on some
+1. `GET {base_url}/models` — used by **Test connection & list models**; it may fail on some
    providers without blocking planning.
 2. `POST {base_url}/chat/completions` with `model`, `messages`, `temperature: 0.2`,
    `stream: false`, and `response_format: {"type": "json_object"}`. If the provider

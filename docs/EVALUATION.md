@@ -69,7 +69,9 @@ Keep the counts and the missing lines in the notes; "Partial" alone is not usefu
 3. **Ask once per model** (repeat 2–3 times if you want to show consistency; label each
    run). Let it retry internally as it normally does. Don't edit the prompt mid-run.
 4. **Copy the plan JSON** from `project.json` → `last_plan` (or from the API response).
-   Check `skills_used`, `segments`, `total_duration` and the format fields.
+   Check `skills_used`, `segments`, `total_duration` and the format fields. The raw reply
+   of each model call is in `data/projects/<id>/plan_attempt_<n>.txt` if you need to see
+   what the model actually said.
 5. **Apply and export** if you are judging the finished video. Write the exported file size
    and duration from the export record / ffprobe.
 6. **Score against the rubric** and add a row to the sheet. Mark unknown information as

@@ -15,7 +15,7 @@ The first working build: a local-first, prompt-driven video editor with a real t
 ### Added
 
 - **Projects and media** — local projects, drag-and-drop upload, copied media library, video preview, per-project JSON.
-- **Local transcription** — faster-whisper `small` via faster-whisper, word timestamps, language auto-detect, cached transcripts and numbered transcript lines.
+- **Local transcription** — faster-whisper `small`, word timestamps, language auto-detect, cached transcripts and numbered transcript lines.
 - **Prompt-to-plan** — numbered transcript lines go to an LLM; the reply is a validated JSON plan of `from_line`/`to_line` ranges, with format hints, a repair retry, and optional `color_preset` and per-segment `speed` / `transition_in`.
 - **Plan review and apply** — read the title, summary, checklist and cut list first; timeline changes only when you press **Apply to timeline**.
 - **Timeline editing** — reorder, trim, split at the playhead, duplicate, delete; clip speed 0.25×–4×, volume, colour (preset plus brightness, contrast, saturation), fade-in transition.

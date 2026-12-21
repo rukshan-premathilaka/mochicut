@@ -16,6 +16,7 @@ data/                                  git-ignored runtime folder (MOCHICUT_DATA
 ├─ projects/<project_id>/
 │  ├─ project.json                     the Project object — the single source of truth
 │  ├─ transcripts/<media_id>.json      one cached Whisper transcript per video
+│  ├─ plan_attempt_<n>.txt             raw reply of planner call n (1–5), for debugging
 │  ├─ last_captions.ass                copy of the latest export's captions
 │  └─ last_captions.srt                copy of the latest export's captions
 ├─ media/<project_id>/<uid>_<name>     copied source files (uid = 10 random hex chars)
@@ -119,7 +120,7 @@ output durations, rounded to 3 decimals) and `media_by_id()` / `clip_by_id()` lo
     }
   ],
   "loaded_skills": ["short-form-reel"],
-  "last_plan": { "…": "see below" },
+  "last_plan": null,
   "activity": [
     {
       "ts": "2026-12-21T10:17:52+00:00",
@@ -168,7 +169,7 @@ One imported file. Import **copies** the file into `data/media/<project_id>/` wi
 | `kind` | `"video"` \| `"audio"` \| `"image"` \| `"subtitle"` \| `"other"` | `"video"` | Decided by extension, then by ffprobe for real media. **Only `video` assets can go on the v0.1 timeline.** |
 | `duration` | number (s) | `0.0` | From ffprobe, rounded to 3 decimals. |
 | `width`, `height` | int (px) | `0` | From ffprobe. Rotation of 90°/270° is applied, so these are display dimensions. |
-| `fps` | number | `0.0` | From ffprobe; invalid values become 30. |
+| `fps` | number | `0.0` | From ffprobe for video; `0` for non-video. Invalid video values become 30. |
 | `has_audio` | bool | `false` | True when the file has an audio stream. |
 | `bytes` | int | `0` | File size. |
 | `created_at` | datetime string | now (UTC) | When the asset was imported. |
@@ -361,9 +362,18 @@ aspect, fit, colour and caption settings.
 | `transition_in` | object | Optional in the reply; `{type: "none"|"fade", duration: 0.05–3.0}`. Default `{type: "none", duration: 0.4}`. A bare string like `"fade"` is also accepted. |
 
 Ranges must be within the numbered lines and on one source video; ranges shorter than
-**0.4 s** are skipped. If `from_line` > `to_line` the two are swapped. Touching segments
-on the same video with the same speed and no transition on the later one are merged
-(within 0.05 s). See [ACCURACY.md](ACCURACY.md) for what the model is asked to return.
+**0.4 s** are skipped. If `from_line` > `to_line` the two are swapped. Touching (or
+slightly overlapping) segments on the same video with the same speed and no transition on
+the later one are merged (within 0.05 s). If any segment was skipped or adjusted, MochiCut
+shows the model the issues and asks for a corrected complete plan while calls remain; the
+last usable plan (with the bad segments removed) is kept as a fallback. See
+[ACCURACY.md](ACCURACY.md) for what the model is asked to return.
+
+The raw reply of each planner call is saved beside the project as
+`data/projects/<project_id>/plan_attempt_<n>.txt` (n = 1–5). These files are a debugging
+aid for "what did the model actually say?"; they may contain transcript text, so treat them
+like the transcript. A later plan that makes the same number of calls overwrites them; a
+shorter run can leave older higher-numbered attempts behind.
 
 ### Example last_plan
 
